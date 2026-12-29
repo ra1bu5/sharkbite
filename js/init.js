@@ -208,6 +208,8 @@ function prepararDados(){
         if(ev.status      === undefined) ev.status = '';
         if(ev.complexidade === 'critica') ev.complexidade = 'alta';
         if(ev.ordem === undefined) ev.ordem = ev.id * 10;
+        if(ev.prioridade === undefined) ev.prioridade = '';
+        ev.planejado = !!ev.planejado;
 
         if(!Array.isArray(ev.checklist)) ev.checklist = [];
         ev.checklist = ev.checklist.map((item, idx) => ({
