@@ -39,6 +39,8 @@ function montarLinhas(d){
             tipo:        e.tipo || '',
             status:      e.status || '',
             complexidade: e.complexidade || '',
+            prioridade:  e.prioridade || '',
+            planejado:   !!e.planejado,
             checklist:   e.checklist || [],
             ordem:       e.ordem || 0
         };
@@ -382,6 +384,8 @@ function mapEventoDoBanco(e){
         tipo:       e.tipo        || '',
         status:     e.status      || '',
         complexidade: e.complexidade || '',
+        prioridade: e.prioridade || '',
+        planejado:  !!e.planejado,
         checklist:  e.checklist   || [],
         ordem:      e.ordem       || 0,
     };
