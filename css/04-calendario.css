@@ -513,3 +513,18 @@ td.drop-target,
     .day-strip { gap: 2px; }
     .day-strip-item { padding: 4px 1px; }
 }
+
+/* ---------- Cabeçalho do cartão: etiquetas + ícone de planejamento ---------- */
+.chip-header { flex-wrap: nowrap; align-items: flex-start; }
+.chip-tags {
+    flex: 1; min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+}
+.chip-tags .badge { max-width: 100%; overflow-wrap: anywhere; }
+.plan-icon { flex: 0 0 auto; margin-left: auto; font-size: 14px; line-height: 1.2; }
+
+/* Mês (linha única): pontos à esquerda, título no meio, ícone à direita */
+body[data-view=mes] .event-chip .chip-header { display: contents; }
+body[data-view=mes] .event-chip .chip-tags { flex: 0 0 auto; flex-wrap: nowrap; }
+body[data-view=mes] .event-chip .chip-tags:empty { display: none; }
+body[data-view=mes] .event-chip .plan-icon { order: 1; font-size: 11px; }
