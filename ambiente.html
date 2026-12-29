@@ -81,6 +81,8 @@
         <select id="filterResp" onchange="aplicarFiltros()"></select>
         <select id="filterArea" onchange="aplicarFiltros()"></select>
         <select id="filterComplexidade" onchange="aplicarFiltros()"></select>
+        <select id="filterPrioridade" onchange="aplicarFiltros()"></select>
+        <select id="filterPlanejamento" onchange="aplicarFiltros()"></select>
         <button class="btn btn-mini" style="background:var(--filter-text);color:var(--filter-bg);" onclick="limparFiltros()">Limpar</button>
         <span class="count" id="filterCount"></span>
         <div class="datenav" id="dateNav">
@@ -145,10 +147,17 @@
             <div class="field"><label>Responsável</label><select id="formResponsavel"></select></div>
             <div class="field"><label>Área</label><select id="formArea"></select></div>
         </div>
-        <div class="row2 row3">
+        <div class="row2">
             <div class="field"><label>Tipo</label><select id="formTipo"></select></div>
             <div class="field"><label>Complexidade</label><select id="formComplexidade"></select></div>
+            <div class="field"><label>Prioridade</label><select id="formPrioridade"></select></div>
             <div class="field"><label>Status</label><select id="formStatus"></select></div>
+        </div>
+        <div class="data-toggle-row">
+            <label class="checkbox-label">
+                <input type="checkbox" id="formPlanejado">
+                <span>Tarefa planejada</span>
+            </label>
         </div>
         <div class="data-toggle-row">
             <label class="checkbox-label">
