@@ -16,6 +16,21 @@ function cardCss(ev){
 }
 
 /* ============================================================
+   ÍCONE DE PLANEJAMENTO
+   estrela = planejada; fogo = não planejada
+============================================================ */
+function iconePlanejamento(ev){
+    const tit = ev.planejado ? 'Planejada' : 'Não planejada';
+    return `<span class="plan-icon" title="${tit}" role="img" aria-label="${tit}">${ev.planejado ? '⭐' : '🔥'}</span>`;
+}
+
+/* Etiquetas quebram linha em uma coluna própria; o ícone tem a sua,
+   por isso um nunca fica sobre o outro */
+function montarChipHeader(ev, parts){
+    return `<div class="chip-header"><div class="chip-tags">${parts.join('')}</div>${iconePlanejamento(ev)}</div>`;
+}
+
+/* ============================================================
    CABEÇALHO DO CHIP (bolinhas - view Mês)
 ============================================================ */
 function renderChipHeaderPontos(ev, isContinuation){
@@ -30,7 +45,10 @@ function renderChipHeaderPontos(ev, isContinuation){
     const cx = getComplexidade(ev.complexidade);
     if(cx) parts.push(dot(cx.cor, 'Complexidade: ' + cx.label));
 
-    return parts.length ? `<div class="chip-header">${parts.join('')}</div>` : '';
+    const pr = getPrioridade(ev.prioridade);
+    if(pr) parts.push(dot(pr.cor, 'Prioridade: ' + pr.label));
+
+    return montarChipHeader(ev, parts);
 }
 
 /* ============================================================
@@ -41,16 +59,20 @@ function renderChipHeaderNomes(ev, isContinuation){
     if(isContinuation) parts.push('<span class="continuation-mark" title="Continuação">↳</span>');
 
     if(ev.area){
-        parts.push(`<span class="badge badge-area" style="${badgeStyle(getAreaCor(ev.area))}" title="Área: ${escapeHtml(ev.area)}">${escapeHtml(ev.area)}</span>`);
+        parts.push(`<span class="badge badge-area" style="${badgeStyle(getAreaCor(ev.area))}" title="Área: ${escapeHtml(ev.area)}">A: ${escapeHtml(ev.area)}</span>`);
     }
     if(ev.responsavel){
         parts.push(`<span class="badge badge-resp" style="${badgeStyle(getRespCor(ev.responsavel))}" title="Responsável: ${escapeHtml(ev.responsavel)}">@${escapeHtml(ev.responsavel)}</span>`);
     }
     const cx = getComplexidade(ev.complexidade);
     if(cx){
-        parts.push(`<span class="badge badge-cx" style="${badgeStyle(cx.cor)}" title="Complexidade: ${cx.label}">${cx.label}</span>`);
+        parts.push(`<span class="badge badge-cx" style="${badgeStyle(cx.cor)}" title="Complexidade: ${cx.label}">C: ${cx.label}</span>`);
     }
-    return parts.length ? `<div class="chip-header">${parts.join('')}</div>` : '';
+    const pr = getPrioridade(ev.prioridade);
+    if(pr){
+        parts.push(`<span class="badge badge-pr" style="${badgeStyle(pr.cor)}" title="Prioridade: ${pr.label}">P: ${pr.label}</span>`);
+    }
+    return montarChipHeader(ev, parts);
 }
 
 /* Escolhe entre pontos (Mês) e nomes (demais) */
@@ -84,6 +106,8 @@ function renderChip(ev, position, dayKey, expandido){
         statusLabel ? 'Status: ' + statusLabel : '',
         ev.responsavel ? 'Resp: ' + ev.responsavel : '',
         ev.area ? 'Área: ' + ev.area : '',
+        getPrioridade(ev.prioridade) ? 'Prioridade: ' + getPrioridade(ev.prioridade).label : '',
+        ev.planejado ? 'Planejada' : 'Não planejada',
         ev.titulo,
         isMulti ? `${fmtBR(ev.dataInicio)} → ${fmtBR(ev.dataFim)}` : '',
         ev.descricao || ''
