@@ -146,6 +146,17 @@ function getComplexidade(id){
     return COMPLEXIDADES.find(c => c.id === id) || null;
 }
 
+/* ---------- Prioridade ---------- */
+const PRIORIDADES = [
+    { id: 'baixa',   label: 'Baixa',   cor: '#22a06b' },
+    { id: 'media',   label: 'Média',   cor: '#d9a300' },
+    { id: 'alta',    label: 'Alta',    cor: '#f07a1a' },
+    { id: 'urgente', label: 'Urgente', cor: '#dc3545' }
+];
+function getPrioridade(id){
+    return PRIORIDADES.find(p => p.id === id) || null;
+}
+
 /* ---------- Ícones (SVG inline) ---------- */
 const IC = {
     edit:     '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
