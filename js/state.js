@@ -21,7 +21,7 @@ let authUser  = null;
 let authToken = '';
 
 /* ---------- Filtros e drag ---------- */
-let filtros = { tipo:'', status:'', responsavel:'', area:'', complexidade:'' };
+let filtros = { tipo:'', status:'', responsavel:'', area:'', complexidade:'', prioridade:'', planejamento:'' };
 let dragState = { eventId: null, sourceDay: null };
 
 /* ---------- Aparência (backgrounds e fotos) ---------- */
