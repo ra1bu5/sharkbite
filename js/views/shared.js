@@ -174,3 +174,84 @@ function renderLegend(){
         (tipos  ? '<span class="lg-t">Tipo</span>'   + tipos  : '') +
         (status ? '<div class="sep"></div><span class="lg-t">Status</span>' + status : '');
 }
+/* ============================================================
+   BARRAS DE PERÍODO (Semana e Mês)
+   No celular as duas visões mantêm um cartão por dia
+============================================================ */
+const MQ_CELULAR = window.matchMedia('(max-width: 700px)');
+function usaBarras(){ return !MQ_CELULAR.matches; }
+if(MQ_CELULAR.addEventListener){
+    MQ_CELULAR.addEventListener('change', () => {
+        if(authUser && (view === 'semana' || view === 'mes')) render();
+    });
+}
+
+function ehPeriodo(ev){ return !!ev.dataFim && ev.dataFim > ev.dataInicio; }
+
+/* Distribui os períodos em linhas, sem sobreposição.
+   dias = datas seguidas exibidas na mesma fileira */
+function layoutBarras(dias){
+    const barras = data.eventos
+        .filter(ev => ev.dataInicio && ehPeriodo(ev) && passaFiltro(ev))
+        .map(ev => {
+            const cols = [];
+            dias.forEach((d, i) => { if(ev.dataInicio <= d && d <= ev.dataFim) cols.push(i); });
+            if(!cols.length) return null;
+            const ini = cols[0], fim = cols[cols.length - 1];
+            return { ev, ini, fim, antes: ev.dataInicio < dias[ini], depois: ev.dataFim > dias[fim] };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.ini - b.ini || b.fim - a.fim
+                     || (a.ev.ordem || 0) - (b.ev.ordem || 0) || a.ev.id - b.ev.id);
+
+    const ocupadoAte = [];
+    barras.forEach(b => {
+        let linha = ocupadoAte.findIndex(fim => fim < b.ini);
+        if(linha < 0) linha = ocupadoAte.length;
+        ocupadoAte[linha] = b.fim;
+        b.linha = linha;
+    });
+    return barras;
+}
+
+function renderBarra(b, estilo){
+    const ev = b.ev;
+    const tit = `${ev.titulo} • ${fmtBR(ev.dataInicio)} → ${fmtBR(ev.dataFim)}`;
+    return `<div class="event-chip span-bar ${b.antes ? 'cont-antes' : ''} ${b.depois ? 'cont-depois' : ''}"
+                 style="${cardCss(ev)}${estilo}" draggable="true" data-event-id="${ev.id}"
+                 title="${escapeHtml(tit)}"
+                 ondragstart="onBarDragStart(event, ${ev.id})"
+                 ondragend="onChipDragEnd(event)"
+                 ondragover="onBarDragOver(event)"
+                 ondrop="onBarDrop(event)"
+                 onclick="event.stopPropagation(); abrirFormEvento(${ev.id})">
+                ${renderChipHeader(ev, false)}<span class="chip-title">${escapeHtml(ev.titulo)}</span>
+            </div>`;
+}
+
+/* Descobre o dia sob o ponteiro (a barra cobre vários) */
+function diaSobPonteiro(e){
+    const area = e.currentTarget.closest('.week-grid, tr');
+    if(!area) return null;
+    return Array.from(area.querySelectorAll('.span-list, td[data-day]')).find(el => {
+        const r = el.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right;
+    }) || null;
+}
+
+function onBarDragStart(e, id){
+    const dia = diaSobPonteiro(e);
+    onChipDragStart(e, id, dia ? dia.dataset.day : null);
+}
+
+function onBarDragOver(e){
+    const dia = diaSobPonteiro(e);
+    if(!dia) return;
+    document.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+    onDayDragOver(e, dia);
+}
+
+function onBarDrop(e){
+    const dia = diaSobPonteiro(e);
+    if(dia) onDayDrop(e, dia);
+}
