@@ -30,7 +30,10 @@ function renderMes(){
     const hojeKey      = dateKeyFromDate(new Date());
     const mapa         = construirMapa();
 
-    let html = `<table class="calendar" style="--linhas:${linhasMes()}"><thead><tr>`;
+    const comBarras = usaBarras();
+    let barras = [];
+
+    let html = `<table class="calendar ${comBarras ? 'calendar-spans' : ''}" style="--linhas:${linhasMes()}"><thead><tr>`;
     ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].forEach((d, i) => {
         html += `<th class="${(i === 0 || i === 6) ? 'weekend' : ''}">${d}</th>`;
     });
@@ -39,7 +42,13 @@ function renderMes(){
     const total = Math.ceil((diaSemanaIni + ultimoDia) / 7) * 7;
 
     for(let i = 0; i < total; i++){
-        if(i % 7 === 0) html += '<tr>';
+        if(i % 7 === 0){
+            html += '<tr>';
+            if(comBarras){
+                barras = layoutBarras(Array.from({ length: 7 }, (_, c) =>
+                    dateKeyFromDate(new Date(ano, mes, i + c - diaSemanaIni + 1))));
+            }
+        }
 
         const dia = i - diaSemanaIni + 1;
         let cy = ano, cm = mes, cd, other = false;
@@ -72,12 +81,34 @@ function renderMes(){
             html += `<span class="day-number ${hj ? 'hoje' : ''}">${cd}</span>`;
             if(evs.length > 0){
                 const max = linhasMes();
+                const col = i % 7;
+                const slots = [];
+                let visiveis = 0;
+
+                /* Primeiro os períodos, cada um na sua linha */
+                if(comBarras){
+                    barras.filter(x => x.ini <= col && col <= x.fim && x.linha < max).forEach(x => {
+                        const n = x.fim - x.ini + 1;
+                        slots[x.linha] = `<div class="span-slot">${
+                            x.ini === col ? renderBarra(x, `--dias:${n};`) : ''}</div>`;
+                        visiveis++;
+                    });
+                }
+
+                /* Depois os demais, ocupando as linhas livres */
+                const soltos = comBarras ? evs.filter(x => !ehPeriodo(x.ev)) : evs;
+                let k = 0;
+                for(let linha = 0; linha < max && k < soltos.length; linha++){
+                    if(slots[linha]) continue;
+                    const { ev, position } = soltos[k++];
+                    slots[linha] = renderChip(ev, position, key);
+                    visiveis++;
+                }
+
                 html += '<div class="events-list">';
-                evs.slice(0, max).forEach(({ ev, position }) => {
-                    html += renderChip(ev, position, key);
-                });
-                if(evs.length > max){
-                    html += `<button class="more-btn" onclick="abrirPopDia(event, '${key}')" title="Ver todos os eventos do dia">+${evs.length - max}</button>`;
+                html += Array.from(slots, x => x || '<div class="span-slot"></div>').join('');
+                if(evs.length > visiveis){
+                    html += `<button class="more-btn" onclick="abrirPopDia(event, '${key}')" title="Ver todos os eventos do dia">+${evs.length - visiveis}</button>`;
                 }
                 html += '</div>';
             }
