@@ -528,3 +528,47 @@ body[data-view=mes] .event-chip .chip-header { display: contents; }
 body[data-view=mes] .event-chip .chip-tags { flex: 0 0 auto; flex-wrap: nowrap; }
 body[data-view=mes] .event-chip .chip-tags:empty { display: none; }
 body[data-view=mes] .event-chip .plan-icon { order: 1; font-size: 11px; }
+
+/* ============================================================
+   BARRAS DE PERÍODO
+============================================================ */
+/* Mês: cartão em uma linha, ícone à direita */
+body[data-view=mes] .event-chip { display: flex; align-items: center; gap: 4px; }
+body[data-view=mes] .event-chip .chip-header { margin: 0; }
+body[data-view=mes] .event-chip .chip-title {
+    flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Semana */
+.week-spans .span-col { min-height: clamp(220px, 42vh, 440px); }
+.week-spans .week-col-header { margin: 0; z-index: 1; }
+.span-list { display: flex; flex-direction: column; gap: 4px; padding: 0 5px 5px; min-width: 0; z-index: 1; }
+.week-spans .span-bar {
+    z-index: 2; margin: 0 5px; min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px;
+    padding-right: 30px;
+}
+.week-spans .span-bar .chip-header { display: contents; }
+.week-spans .span-bar .chip-tags { flex: 0 1 auto; }
+.week-spans .span-bar .plan-icon {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+}
+.span-bar { position: relative; }
+.span-bar.cont-antes { border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.span-bar.cont-depois { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.span-bar.cont-antes::before { content: '◂'; order: -1; opacity: .7; }
+.span-bar.cont-depois::after { content: '▸'; order: 2; opacity: .7; }
+
+/* Mês */
+.calendar-spans td { overflow: visible; }
+.calendar-spans td.other-month { opacity: 1; }
+.calendar-spans td.other-month .event-chip { opacity: .75; }
+.calendar-spans .events-list { max-height: none; overflow: visible; padding-right: 0; }
+.calendar-spans .event-chip:not(.pop-item) { height: 24px; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.calendar-spans .span-slot { position: relative; height: 24px; flex-shrink: 0; }
+.calendar-spans .span-bar {
+    position: absolute; top: 0; left: 0; z-index: 3;
+    /* 12px = preenchimento e bordas entre duas células */
+    width: calc(var(--dias) * 100% + (var(--dias) - 1) * 12px);
+}
