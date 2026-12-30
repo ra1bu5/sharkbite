@@ -134,6 +134,11 @@ function renderChip(ev, position, dayKey, expandido){
                 </div>`;
     }
 
+    /* Fora do Mês, o cartão usa o formato em duas colunas */
+    const corpo = view === 'mes'
+        ? `${header}<span class="chip-title">${escapeHtml(ev.titulo)}</span>`
+        : renderCartao(ev);
+
     /* Modo compacto (Mês / Semana) — clique abre o form */
     return `<div class="event-chip" style="${cardCss(ev)}" draggable="true"
                  data-event-id="${ev.id}" data-day="${dayKey}"
@@ -141,9 +146,7 @@ function renderChip(ev, position, dayKey, expandido){
                  ondragstart="onChipDragStart(event, ${ev.id}, '${dayKey}')"
                  ondragend="onChipDragEnd(event)"
                  onclick="event.stopPropagation(); abrirFormEvento(${ev.id})">
-                ${header}
-                <span class="chip-title">${escapeHtml(ev.titulo)}</span>
-                ${periodo}${desc}${tipoLabel}
+                ${corpo}
             </div>`;
 }
 
@@ -217,7 +220,11 @@ function layoutBarras(dias){
 function renderBarra(b, estilo){
     const ev = b.ev;
     const tit = `${ev.titulo} • ${fmtBR(ev.dataInicio)} → ${fmtBR(ev.dataFim)}`;
-    return `<div class="event-chip span-bar ${b.antes ? 'cont-antes' : ''} ${b.depois ? 'cont-depois' : ''}"
+    const cartao = view !== 'mes';
+    const corpo = cartao
+        ? renderCartao(ev, { antes: b.antes, depois: b.depois })
+        : `${renderChipHeader(ev, false)}<span class="chip-title">${escapeHtml(ev.titulo)}</span>`;
+    return `<div class="event-chip span-bar ${cartao ? 'com-cartao' : ''} ${b.antes ? 'cont-antes' : ''} ${b.depois ? 'cont-depois' : ''}"
                  style="${cardCss(ev)}${estilo}" draggable="true" data-event-id="${ev.id}"
                  title="${escapeHtml(tit)}"
                  ondragstart="onBarDragStart(event, ${ev.id})"
@@ -225,7 +232,7 @@ function renderBarra(b, estilo){
                  ondragover="onBarDragOver(event)"
                  ondrop="onBarDrop(event)"
                  onclick="event.stopPropagation(); abrirFormEvento(${ev.id})">
-                ${renderChipHeader(ev, false)}<span class="chip-title">${escapeHtml(ev.titulo)}</span>
+                ${corpo}
             </div>`;
 }
 
@@ -254,4 +261,46 @@ function onBarDragOver(e){
 function onBarDrop(e){
     const dia = diaSobPonteiro(e);
     if(dia) onDayDrop(e, dia);
+}
+
+/* ============================================================
+   CARTÃO EM DUAS COLUNAS
+   esquerda: título, datas e planejamento
+   direita:  área, responsável, complexidade, prioridade, status
+============================================================ */
+function renderCartao(ev, opc){
+    opc = opc || {};
+    const fmt = k => k.split('-').reverse().join('/');
+
+    let datas = '';
+    if(ev.dataInicio){
+        datas = fmt(ev.dataInicio);
+        if(ehPeriodo(ev)) datas += ' – ' + fmt(ev.dataFim);
+        if(opc.antes)  datas = '◂ ' + datas;
+        if(opc.depois) datas += ' ▸';
+    }
+
+    const item = (cor, texto) =>
+        `<span class="badge" style="${badgeStyle(cor)}">${escapeHtml(texto)}</span>`;
+    const cx = getComplexidade(ev.complexidade);
+    const pr = getPrioridade(ev.prioridade);
+    const st = getStatus(ev.status);
+
+    const campos = [
+        ev.area        ? item(getAreaCor(ev.area), 'A: ' + ev.area) : '',
+        ev.responsavel ? item(getRespCor(ev.responsavel), '@' + ev.responsavel) : '',
+        cx ? item(cx.cor, 'C: ' + cx.label) : '',
+        pr ? item(pr.cor, 'P: ' + pr.label) : '',
+        st ? item(st.cor, st.label) : ''
+    ].join('');
+
+    return `<div class="cartao"><div class="ct-grade">
+        <div class="ct-titulo">${escapeHtml(ev.titulo)}</div>
+        <div class="ct-info">
+            ${datas ? `<div class="ct-data">${datas}</div>` : ''}
+            ${opc.extra || ''}
+        </div>
+        <div class="ct-plan">${ev.planejado ? '⭐ Planejado' : '🔥 Não planejado'}</div>
+        <div class="ct-campos">${campos}</div>
+    </div></div>`;
 }
