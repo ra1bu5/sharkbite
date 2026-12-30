@@ -79,7 +79,7 @@
 ============================================================ */
 .event-chip {
     border-left: 4px solid;
-    cursor: grab;
+    cursor: default;
     transition: filter .15s;
     display: block;
     word-break: break-word;
@@ -269,7 +269,7 @@
 }
 .day-card {
     border-left: 6px solid;
-    cursor: grab;
+    cursor: default;
     padding: 10px 14px;
     border-radius: var(--radius);
     display: flex; flex-direction: column; gap: 5px;
