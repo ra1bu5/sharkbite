@@ -71,8 +71,20 @@ function onDayDrop(e, el){
         }
     }
 
+    const comBarras = usaBarras() && (view === 'semana' || view === 'mes');
+
+    /* Barra de período só muda de data; não entra na ordem do dia */
+    if(comBarras && ehPeriodo(ev)){
+        dragState.eventId = null;
+        dragState.sourceDay = null;
+        document.body.classList.remove('arrastando');
+        marcarAlterado({ imediato: getAutosaveConfig().dragImediato });
+        render();
+        return;
+    }
+
     /* Reordena com base na posição do mouse */
-    const chips = Array.from(el.querySelectorAll('.event-chip, .day-card'))
+    const chips = Array.from(el.querySelectorAll('.event-chip:not(.span-bar), .day-card'))
         .filter(c => Number(c.dataset.eventId) !== srcId);
 
     const mouseY = e.clientY;
@@ -90,6 +102,7 @@ function onDayDrop(e, el){
                   && x.dataInicio
                   && x.dataInicio <= dayKey
                   && dayKey <= x.dataFim
+                  && !(comBarras && ehPeriodo(x))
                   && passaFiltro(x))
         .sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.id - b.id);
 
