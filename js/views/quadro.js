@@ -39,22 +39,15 @@ function renderQuadro(){
 }
 
 function renderQuadroCard(ev){
-    const t   = getTipo(ev.tipo);
-    const hdr = renderChipHeader(ev, false);
-
     const desc = ev.descricao
         ? `<div class="qdesc">${escapeHtml(ev.descricao.slice(0, 90))}${ev.descricao.length > 90 ? '…' : ''}</div>`
-        : '';
-
-    const dt = ev.dataInicio
-        ? `<div class="qdate">${ic('calendar', 13)}${fmtBR(ev.dataInicio)}${ev.dataFim && ev.dataFim !== ev.dataInicio ? ' → ' + fmtBR(ev.dataFim) : ''}</div>`
         : '';
 
     return `<div class="event-chip qcard" style="${cardCss(ev)}" draggable="true" data-event-id="${ev.id}"
                  ondragstart="onChipDragStart(event, ${ev.id}, null)"
                  ondragend="onChipDragEnd(event)"
                  onclick="abrirFormEvento(${ev.id})">
-                ${hdr}<span class="chip-title">${escapeHtml(ev.titulo)}</span>${desc}${dt}${checklistResumo(ev)}
+                ${renderCartao(ev, { extra: desc + checklistResumo(ev) })}
             </div>`;
 }
 
