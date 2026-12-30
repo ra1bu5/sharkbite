@@ -40,6 +40,7 @@ function renderChipHeaderPontos(ev, isContinuation){
     const parts = [];
     if(isContinuation) parts.push('<span class="continuation-mark" title="Continuação">↳</span>');
     if(ev.area)        parts.push(dot(getAreaCor(ev.area), 'Área: ' + ev.area));
+    if(ev.responsavel) parts.push(dot(getRespCor(ev.responsavel), 'Responsável: ' + ev.responsavel));
 
     const cx = getComplexidade(ev.complexidade);
     if(cx) parts.push(dot(cx.cor, 'Complexidade: ' + cx.label));
@@ -263,9 +264,11 @@ function onBarDrop(e){
 }
 
 /* ============================================================
-   CARTÃO EM DUAS COLUNAS
-   esquerda: título, datas e planejamento
-   ao lado:  área, complexidade, prioridade
+   CARTÃO DA TAREFA
+   1) título | datas
+   2) área | complexidade | prioridade | status
+   3) responsável
+   4) planejamento
 ============================================================ */
 function renderCartao(ev, opc){
     opc = opc || {};
@@ -279,24 +282,25 @@ function renderCartao(ev, opc){
         if(opc.depois) datas += ' ▸';
     }
 
-    const item = (cor, texto) =>
-        `<span class="badge" style="${badgeStyle(cor)}">${escapeHtml(texto)}</span>`;
     const cx = getComplexidade(ev.complexidade);
     const pr = getPrioridade(ev.prioridade);
+    const st = getStatus(ev.status);
 
     const campos = [
-        ev.area        ? item(getAreaCor(ev.area), 'A: ' + ev.area) : '',
-        cx ? item(cx.cor, 'C: ' + cx.label) : '',
-        pr ? item(pr.cor, 'P: ' + pr.label) : ''
-    ].join('');
+        ev.area ? 'A: ' + ev.area : '',
+        cx ? 'C: ' + cx.label : '',
+        pr ? 'P: ' + pr.label : '',
+        st ? st.label : ''
+    ].filter(Boolean).map(escapeHtml).join(' | ');
 
-    return `<div class="cartao"><div class="ct-grade">
-        <div class="ct-titulo">${escapeHtml(ev.titulo)}</div>
-        <div class="ct-info">
-            ${datas ? `<div class="ct-data">${datas}</div>` : ''}
-            ${opc.extra || ''}
+    return `<div class="cartao">
+        <div>
+            <span class="ct-titulo">${escapeHtml(ev.titulo)}</span>
+            ${datas ? `| <span class="ct-data">${datas}</span>` : ''}
         </div>
-        <div class="ct-plan">${ev.planejado ? '⭐ Planejado' : '🔥 Não planejado'}</div>
-        <div class="ct-campos">${campos}</div>
-    </div></div>`;
+        ${campos ? `<div>${campos}</div>` : ''}
+        ${ev.responsavel ? `<div>@${escapeHtml(ev.responsavel)}</div>` : ''}
+        <div>${ev.planejado ? '⭐ Planejado' : '🔥 Não planejado'}</div>
+        ${opc.extra || ''}
+    </div>`;
 }
