@@ -576,32 +576,9 @@ body[data-view=mes] .event-chip .chip-title {
 /* ============================================================
    CARTÃO EM DUAS COLUNAS
 ============================================================ */
-.cartao { container-type: inline-size; width: 100%; min-width: 0; }
-.ct-grade {
-    display: grid;
-    /* colunas lado a lado, sem esticar até a borda do cartão */
-    grid-template-columns: fit-content(60%) fit-content(45%);
-    justify-content: start;
-    grid-template-rows: auto 1fr auto;
-    column-gap: clamp(12px, 8cqi, 64px); row-gap: 3px;
-}
-.ct-titulo { grid-area: 1 / 1; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
-.ct-info   { grid-area: 2 / 1; min-width: 0; }
-.ct-data   { font-size: 12px; opacity: .8; }
-.ct-plan   { grid-area: 3 / 1; align-self: end; font-size: 12px; font-weight: 600; padding-top: 6px; }
-.ct-campos {
-    grid-area: 1 / 2 / -1 / 3;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
-    text-align: right;
-}
-.ct-campos .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-
-/* Cartão estreito: os campos descem para baixo do texto */
-@container (max-width: 230px) {
-    .ct-grade { display: flex; flex-direction: column; }
-    .ct-plan { align-self: flex-start; }
-    .ct-campos { flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; margin-top: 4px; }
-}
+.cartao { width: 100%; min-width: 0; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.ct-titulo { font-weight: 700; font-size: 16px; }
+.ct-data   { font-size: 12px; opacity: .8; white-space: nowrap; }
 
 .week-spans .span-bar.com-cartao { display: block; padding-right: 7px; }
 .span-bar.com-cartao::before, .span-bar.com-cartao::after { content: none; }
