@@ -34,8 +34,6 @@ function renderInbox(){
 }
 
 function renderInboxCard(ev){
-    const t      = getTipo(ev.tipo);
-    const header = renderChipHeader(ev, false);
     const desc   = ev.descricao ? `<div class="dc-desc">${descHtml(ev)}</div>` : '';
 
     return `<div class="day-card" style="${cardCss(ev)}" draggable="true"
@@ -43,18 +41,13 @@ function renderInboxCard(ev){
                  ondragstart="onChipDragStart(event, ${ev.id}, null)"
                  ondragend="onChipDragEnd(event)"
                  onclick="abrirFormEvento(${ev.id})">
-                <div class="dc-header">
-                    <div style="flex:1;min-width:0;">${header}</div>
-                    <div class="dc-actions">
+                ${renderCartao(ev, { extra: desc + checklistResumo(ev) })}
+                <div class="dc-actions">
                         <button class="btn-mini edit" onclick="event.stopPropagation(); agendarEvento(${ev.id})" title="Agendar data">${ic('calendar',14)}</button>
                         <button class="btn-mini edit" onclick="event.stopPropagation(); abrirFormEvento(${ev.id})" title="Editar">${ic('edit',14)}</button>
                         <button class="btn-mini dup"  onclick="event.stopPropagation(); duplicarEvento(${ev.id})" title="Duplicar">${ic('copy',14)}</button>
                         <button class="btn-mini del"  onclick="event.stopPropagation(); excluirEvento(${ev.id})" title="Excluir">${ic('x',14)}</button>
                     </div>
-                </div>
-                <div class="dc-title">${escapeHtml(ev.titulo)}</div>
-                ${desc}${checklistResumo(ev)}
-                <div class="dc-meta"><span style="opacity:.7;font-weight:700;text-transform:uppercase;font-size:11px;">${escapeHtml(t.label)}</span></div>
             </div>`;
 }
 
