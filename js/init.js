@@ -62,17 +62,31 @@ async function ajustarNextIdGlobal(){
 async function loadData(){
     const raw      = localStorage.getItem(CACHE_KEY);
     const snapRaw  = localStorage.getItem(SNAP_KEY);
-    const t        = Number(localStorage.getItem(CACHE_TIME_KEY) || 0);
     const pendente = localStorage.getItem(PEND_KEY) === '1';
 
-    /* Usa o cache se: há alterações não gravadas OU cache < 30s */
-    if(raw && snapRaw && (pendente || (t && Date.now() - t < 30000))){
+    /* Há alterações locais não confirmadas: grava primeiro,
+       depois segue e busca os dados atuais no banco */
+    if(pendente && raw && snapRaw){
         try {
             data     = JSON.parse(raw);
             snapshot = JSON.parse(snapRaw);
             prepararDados();
-            return;
-        } catch(e){}
+        } catch(e){
+            console.warn('Cache local inválido:', e);
+            localStorage.removeItem(PEND_KEY);
+        }
+
+        if(localStorage.getItem(PEND_KEY) === '1'){
+            try {
+                await sincronizarComBanco();
+                localStorage.removeItem(PEND_KEY);
+            } catch(e){
+                /* Não descarta o que ainda não foi gravado */
+                console.error('Erro ao gravar pendências:', e);
+                alert('Há alterações que não foram gravadas no banco:\n' + e.message);
+                return;
+            }
+        }
     }
 
     /* Busca do Supabase */
