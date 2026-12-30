@@ -24,6 +24,16 @@ function popularFiltros(){
     if(fc) fc.innerHTML = '<option value="">Complexidade: todas</option>' +
         COMPLEXIDADES.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join('');
 
+    const fp = document.getElementById('filterPrioridade');
+    const fpl = document.getElementById('filterPlanejamento');
+    if(fp) fp.innerHTML = '<option value="">Prioridade: todas</option>' +
+        PRIORIDADES.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+    if(fpl) fpl.innerHTML = '<option value="">Planejamento: todos</option>' +
+        '<option value="planejada">⭐ Planejadas</option>' +
+        '<option value="nao-planejada">🔥 Não planejadas</option>';
+    if(fp) fp.value = filtros.prioridade;
+    if(fpl) fpl.value = filtros.planejamento;
+
     if(ft) ft.value = filtros.tipo;
     if(fs) fs.value = filtros.status;
     if(fr) fr.value = filtros.responsavel;
@@ -37,11 +47,13 @@ function aplicarFiltros(){
     filtros.responsavel  = document.getElementById('filterResp').value;
     filtros.area         = document.getElementById('filterArea').value;
     filtros.complexidade = document.getElementById('filterComplexidade').value;
+    filtros.prioridade   = document.getElementById('filterPrioridade').value;
+    filtros.planejamento = document.getElementById('filterPlanejamento').value;
     render();
 }
 
 function limparFiltros(){
-    filtros = { tipo:'', status:'', responsavel:'', area:'', complexidade:'' };
+    filtros = { tipo:'', status:'', responsavel:'', area:'', complexidade:'', prioridade:'', planejamento:'' };
     popularFiltros();
     render();
 }
@@ -52,11 +64,14 @@ function passaFiltro(ev){
     if(filtros.responsavel  && ev.responsavel  !== filtros.responsavel)  return false;
     if(filtros.area         && ev.area         !== filtros.area)         return false;
     if(filtros.complexidade && (ev.complexidade || '') !== filtros.complexidade) return false;
+    if(filtros.prioridade   && (ev.prioridade || '') !== filtros.prioridade) return false;
+    if(filtros.planejamento && !!ev.planejado !== (filtros.planejamento === 'planejada')) return false;
     return true;
 }
 
 function temFiltroAtivo(){
-    return filtros.tipo || filtros.status || filtros.responsavel || filtros.area || filtros.complexidade;
+    return filtros.tipo || filtros.status || filtros.responsavel || filtros.area || filtros.complexidade
+        || filtros.prioridade || filtros.planejamento;
 }
 
 /* ============================================================
