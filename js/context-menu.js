@@ -26,7 +26,14 @@ function abrirMenuRapido(e, id){
         tipo: (cfg.tipos || []).map(t => ({ valor: t.id, label: t.label, cor: t.cor })),
         complexidade: [{ valor: '', label: 'Não definida' }].concat(
             COMPLEXIDADES.map(c => ({ valor: c.id, label: c.label, cor: c.cor }))
-        )
+        ),
+        prioridade: [{ valor: '', label: 'Não definida' }].concat(
+            PRIORIDADES.map(p => ({ valor: p.id, label: p.label, cor: p.cor }))
+        ),
+        planejado: [
+            { valor: true,  label: '⭐ Planejado' },
+            { valor: false, label: '🔥 Não planejado' }
+        ]
     };
 
     /* Renderiza cada grupo com submenu */
@@ -53,6 +60,8 @@ function abrirMenuRapido(e, id){
         grupo('Área', 'area') +
         grupo('Tipo', 'tipo') +
         grupo('Complexidade', 'complexidade') +
+        grupo('Prioridade', 'prioridade') +
+        grupo('Planejamento', 'planejado') +
         `<div class="ctx-sep"></div>
          <div class="ctx-item" onclick="fecharMenuRapido(); abrirFormEvento(${id})">Abrir cartão</div>`;
 
