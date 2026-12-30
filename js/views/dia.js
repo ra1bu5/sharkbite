@@ -78,14 +78,7 @@ function renderDayStrip(){
    CARD DE EVENTO (view Dia)
 ============================================================ */
 function renderDayCard(ev, position, dayKey){
-    const t = getTipo(ev.tipo);
-    const isMulti = ev.dataInicio !== ev.dataFim;
-    const isCont  = isMulti && position !== 'start' && position !== 'single';
-    const header  = renderChipHeader(ev, isCont);
 
-    const periodo = isMulti
-        ? `<div class="dc-meta">${fmtBR(ev.dataInicio)} → ${fmtBR(ev.dataFim)}</div>`
-        : '';
     const desc = ev.descricao
         ? `<div class="dc-desc">${descHtml(ev)}</div>`
         : '';
@@ -95,16 +88,11 @@ function renderDayCard(ev, position, dayKey){
                  ondragstart="onChipDragStart(event, ${ev.id}, '${dayKey}')"
                  ondragend="onChipDragEnd(event)"
                  onclick="abrirFormEvento(${ev.id})">
-                <div class="dc-header">
-                    <div style="flex:1;min-width:0;">${header}</div>
-                    <div class="dc-actions">
+                ${renderCartao(ev, { extra: desc + checklistResumo(ev) })}
+                <div class="dc-actions">
                         <button class="btn-mini edit" onclick="event.stopPropagation(); abrirFormEvento(${ev.id})">${ic('edit',14)}</button>
                         <button class="btn-mini dup"  onclick="event.stopPropagation(); duplicarEvento(${ev.id})">${ic('copy',14)}</button>
                         <button class="btn-mini del"  onclick="event.stopPropagation(); excluirEvento(${ev.id})">${ic('x',14)}</button>
                     </div>
-                </div>
-                <div class="dc-title">${escapeHtml(ev.titulo)}</div>
-                ${periodo}${desc}${checklistResumo(ev)}
-                <div class="dc-meta"><span style="opacity:.7;font-weight:700;text-transform:uppercase;font-size:11px;">${escapeHtml(t.label)}</span></div>
             </div>`;
 }
